@@ -732,6 +732,8 @@ void cancel_terminating_process_asyncs( struct process *process )
 restart:
     LIST_FOR_EACH_ENTRY( async, &process->asyncs, struct async, process_entry )
     {
+        if (async->direct_result) /* process killed before result was set */
+            async_call_completion_callback( async );
         if (async->terminated || async->canceled) continue;
         cancel_async( async );
         goto restart;
